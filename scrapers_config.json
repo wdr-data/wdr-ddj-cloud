@@ -307,7 +307,7 @@
     {
         "display_name": "Gasspeicher",
         "module_name": "gasspeicher",
-        "description": "Tagesaktuelle Füllstände der europäischen Gasspeicher von der AGSI-Plattform (GIE, https://agsi.gie.eu): Länder-Übersicht, deutsche Speicher mit Koordinaten und Zeitreihen für EU und Deutschland.\nDatenquelle: GIE AGSI, Publikation täglich 19:30 und 23:00 Uhr CET.",
+        "description": "Tagesaktuelle Füllstände der europäischen Gasspeicher von GIE AGSI (https://agsi.gie.eu): Länder-Übersicht, deutsche Speicher mit Koordinaten und Zeitreihen für EU und Deutschland. Publikation täglich 19:30 und 23:00 Uhr CET.",
         "contact_name": "Jan Eggers",
         "contact_email": "jan.eggers@fm.wdr.de",
         "memory_size": "1024",

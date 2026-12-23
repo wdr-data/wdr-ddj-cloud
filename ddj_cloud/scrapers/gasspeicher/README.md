@@ -98,8 +98,8 @@ jeweilige URL als **externe Datenquelle / Link external dataset** verknüpfen;
 der Scraper publiziert nicht selbst über die Datawrapper-API. Das CSV-Schema und
 die Dateinamen müssen dafür stabil bleiben.
 
-**Aktuell ist Gasspeicher nicht aktiviert:** Der Eintrag steht auf `deploy: false`.
-Die URLs werden erst nach einer späteren Aktivierung und einem Deployment verfügbar.
+**Aktivierung:** Der Eintrag steht auf `deploy: true`. Die öffentlichen URLs
+werden nach dem Deployment und dem ersten erfolgreichen Scraper-Lauf verfügbar.
 
 ## Zeitplan
 
@@ -140,12 +140,11 @@ geladen.
 
 ## Deployment
 
-Der Eintrag in `scrapers_config.json` registriert `AGSI_API_KEY` unter `extra_env`,
-ist aber zunächst auf `deploy: false` gesetzt, damit ein Deployment nicht an einem
-fehlenden Secret scheitert. Die Mapping-Zeile `AGSI_API_KEY: ${{ secrets.AGSI_API_KEY }}`
-ist in `.github/workflows/deploy.yml` bereits vorbereitet. Vor der Aktivierung muss
-der Key noch als GitHub-Actions-Secret hinterlegt und `deploy` auf `true` gesetzt
-werden. Damit werden auch die beiden Zeitplan-Events und die öffentlichen CSV-URLs
-aktiviert. Für den URL-basierten Datawrapper-Weg ist kein Datawrapper-Token
-erforderlich; ein API-Publish ist nicht Teil dieses Scrapers. `serverless.yml` wird
-mit `uv run manage generate` erzeugt und nicht manuell gepflegt.
+Der Eintrag in `scrapers_config.json` registriert `AGSI_API_KEY` unter `extra_env`
+und ist auf `deploy: true` gesetzt. Die Mapping-Zeile
+`AGSI_API_KEY: ${{ secrets.AGSI_API_KEY }}` ist in `.github/workflows/deploy.yml`
+enthalten; der Key wird aus dem GitHub-Actions-Secret gelesen. Damit werden auch
+die beiden Zeitplan-Events und die öffentlichen CSV-URLs aktiviert. Für den
+URL-basierten Datawrapper-Weg ist kein Datawrapper-Token erforderlich; ein
+API-Publish ist nicht Teil dieses Scrapers. `serverless.yml` wird mit
+`uv run manage generate` erzeugt und nicht manuell gepflegt.

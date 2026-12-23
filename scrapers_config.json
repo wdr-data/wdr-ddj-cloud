@@ -334,6 +334,6 @@
         "extra_env": [
             "AGSI_API_KEY"
         ],
-        "deploy": false
+        "deploy": true
     }
 ]

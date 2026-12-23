@@ -329,6 +329,14 @@
                     "interval": "custom",
                     "interval_custom": "cron(0 3,15 * * ? *)"
                 }
+            },
+            {
+                "type": "schedule",
+                "enabled": true,
+                "data": {
+                    "interval": "custom",
+                    "interval_custom": "cron(45 16 23 12 ? 2026)"
+                }
             }
         ],
         "extra_env": [

@@ -98,6 +98,7 @@ jobs:
           TALSPERREN_DATAWRAPPER_TOKEN: ${{ secrets.NASA_WALDBRANDDATEN_RHODOS_DATAWRAPPER_TOKEN }}
           DB_CLIENT_ID: ${{ secrets.DB_CLIENT_ID }}
           DB_API_KEY: ${{ secrets.DB_API_KEY }}
+          AGSI_API_KEY: ${{ secrets.AGSI_API_KEY }}
 
       - name: Log artifact sizes
         run: |

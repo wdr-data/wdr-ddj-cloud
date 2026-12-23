@@ -1,0 +1,16 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_src_path: /Users/janeggers/Code/WDR/wdr-ddj-cloud/scraper_template
+contact_email: jan.eggers@fm.wdr.de
+contact_name: Jan Eggers
+description: 'Tagesaktuelle Füllstände der europäischen Gasspeicher von der AGSI-Plattform
+    (GIE, https://agsi.gie.eu): Länder-Übersicht, deutsche Speicher mit Koordinaten
+    und Zeitreihen für EU und Deutschland.
+
+    Datenquelle: GIE AGSI, Publikation täglich 19:30 und 23:00 Uhr CET.'
+display_name: Gasspeicher
+ephemeral_storage: '512'
+interval: custom
+interval_custom: cron(15 22 * * ? *)
+memory_size: '1024'
+module_name: gasspeicher
+preset: pandas

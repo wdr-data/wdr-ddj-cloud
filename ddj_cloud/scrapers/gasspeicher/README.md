@@ -23,7 +23,8 @@ Visualisierungen bitte die Quelle als „Quelle: GIE AGSI“ ausweisen.
 
 ## Ausgaben
 
-Alle Dateien werden über `ddj_cloud.utils.storage.upload_dataframe` abgelegt:
+Die CSV-Dateien werden über `ddj_cloud.utils.storage.upload_dataframe`, die
+gemeinsame JSON-Metadatei über `ddj_cloud.utils.storage.upload_file` abgelegt:
 
 | Datei | Inhalt |
 |---|---|
@@ -33,6 +34,7 @@ Alle Dateien werden über `ddj_cloud.utils.storage.upload_dataframe` abgelegt:
 | `gasspeicher/history_de.csv` | Vollständige tägliche Deutschland-Historie ab 2011 |
 | `gasspeicher/datawrapper_de.csv` | Grafikfertige tägliche Deutschland-Reihe mit 5-Jahres-Vergleich |
 | `gasspeicher/datawrapper_countries.csv` | EU-Länderquerschnitt mit EU-Referenzzeile |
+| `gasspeicher/datawrapper.json` | Gemeinsame externe Metadaten für alle drei Datawrapper-Grafiken |
 
 ## Datawrapper-Datei
 
@@ -75,7 +77,22 @@ konstante Spalte. Das ungewichtete Mittel der verfügbaren EU-Länder wäre
 abweichend davon 61,37 %. Für die Grafik `land` als Kategorie und
 `fuellstand_aktuell_prozent` als Wert verwenden.
 
-## Öffentliche CSV-URLs
+## Externe Metadaten für Datawrapper
+
+Für alle drei Datawrapper-Grafiken wird genau eine gemeinsame Datei
+`gasspeicher/datawrapper.json` bereitgestellt. Sie enthält nur die zu
+überschreibenden Metadaten:
+
+```json
+{"annotate":{"notes":["Stand: dd.mm.yyyy"]}}
+```
+
+`annotate.notes` ist wie in der Referenz ein Array. Der gemeinsame Stand wird
+aus dem neuesten Gasday der AGSI-Momentaufnahme formatiert (`%d.%m.%Y`) und für
+alle drei Grafiken identisch verwendet, nicht aus dem Datum des Scraper-Laufs.
+So bleibt die Notiz auch bei verzögerter AGSI-Publikation korrekt.
+
+## Öffentliche URLs
 
 Nach einer Aktivierung mit `deploy: true` und einem Deployment sind alle Dateien
 aus der Ausgaben-Tabelle öffentlich unter
@@ -86,16 +103,19 @@ Invalidierung aus. Unveränderte Dateien werden vom Storage-Vergleich übersprun
 
 Die wichtigsten Adressen für Datawrapper im Staging sind:
 
-| Inhalt | Öffentliche CSV-URL |
+| Inhalt | Öffentliche URL |
 |---|---|
 | EU-Ländervergleich mit Referenzzeile | `https://staging.scrapers.data.wdr.de/gasspeicher/datawrapper_countries.csv` |
 | Deutschland-Zeitreihe | `https://staging.scrapers.data.wdr.de/gasspeicher/datawrapper_de.csv` |
 | Deutsche Speicher als Karten-Datenquelle | `https://staging.scrapers.data.wdr.de/gasspeicher/latest_facilities_de.csv` |
+| Gemeinsame Metadaten für alle drei Grafiken | `https://staging.scrapers.data.wdr.de/gasspeicher/datawrapper.json` |
 
 Für Production wird `staging` im Hostnamen durch `prod` ersetzt. Die übrigen
-CSVs aus der Ausgaben-Tabelle liegen unter demselben Prefix. In Datawrapper die
-jeweilige URL als **externe Datenquelle / Link external dataset** verknüpfen;
-der Scraper publiziert nicht selbst über die Datawrapper-API. Das CSV-Schema und
+Dateien aus der Ausgaben-Tabelle liegen unter demselben Prefix. In Datawrapper
+die CSV-URL als **externe Datenquelle / Link external dataset** und bei allen
+drei Grafiken dieselbe JSON-URL als **External metadata / `external-metadata`**
+verknüpfen;
+der Scraper publiziert nicht selbst über die Datawrapper-API. Die Schemas und
 die Dateinamen müssen dafür stabil bleiben.
 
 **Aktivierung:** Der Eintrag steht auf `deploy: true`. Die öffentlichen URLs
@@ -144,7 +164,7 @@ Der Eintrag in `scrapers_config.json` registriert `AGSI_API_KEY` unter `extra_en
 und ist auf `deploy: true` gesetzt. Die Mapping-Zeile
 `AGSI_API_KEY: ${{ secrets.AGSI_API_KEY }}` ist in `.github/workflows/deploy.yml`
 enthalten; der Key wird aus dem GitHub-Actions-Secret gelesen. Damit werden auch
-die beiden Zeitplan-Events und die öffentlichen CSV-URLs aktiviert. Für den
+die beiden Zeitplan-Events und die öffentlichen Datei-URLs aktiviert. Für den
 URL-basierten Datawrapper-Weg ist kein Datawrapper-Token erforderlich; ein
 API-Publish ist nicht Teil dieses Scrapers. `serverless.yml` wird mit
 `uv run manage generate` erzeugt und nicht manuell gepflegt.

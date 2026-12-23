@@ -6,6 +6,7 @@ um 19:30 und 23:00 Uhr CET (keine Echtzeit-Daten). API-Doku:
 GIE_API_documentation_v013.pdf, Recherche-Notizen: ../gasspeicher/docs.
 """
 
+import json
 import os
 import time
 
@@ -13,7 +14,7 @@ import pandas as pd
 import requests
 
 from ddj_cloud.utils.date_and_time import local_now, local_today
-from ddj_cloud.utils.storage import upload_dataframe
+from ddj_cloud.utils.storage import upload_dataframe, upload_file
 
 API_BASE = "https://agsi.gie.eu/api"
 PAGE_SIZE = 300  # Maximum laut API-Doku
@@ -357,11 +358,34 @@ def build_datawrapper_countries(countries: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def build_datawrapper_metadata(df: pd.DataFrame) -> dict:
+    """Baut externe Datawrapper-Metadaten aus dem neuesten Gasday der Daten."""
+    gas_days = pd.to_datetime(df["gas_day"], errors="coerce").dropna()
+    if gas_days.empty:
+        msg = "Keine gültigen Gasdays für die Datawrapper-Metadaten vorhanden."
+        raise RuntimeError(msg)
+
+    stand = gas_days.max().strftime("%d.%m.%Y")
+    return {"annotate": {"notes": [f"Stand: {stand}"]}}
+
+
 def _upload_public(df: pd.DataFrame, filename: str) -> None:
     """Öffentliche CSV mit Invalidierung des CloudFront-Caches schreiben."""
     upload_dataframe(
         df,
         filename,
+        acl="public-read",
+        create_cloudfront_invalidation=True,
+    )
+
+
+def _upload_public_json(metadata: dict, filename: str) -> None:
+    """Öffentliche JSON-Metadaten mit CloudFront-Invalidierung schreiben."""
+    content = json.dumps(metadata, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    upload_file(
+        content,
+        filename,
+        content_type="application/json",
         acl="public-read",
         create_cloudfront_invalidation=True,
     )
@@ -399,3 +423,7 @@ def run():
 
     df_datawrapper_de = build_datawrapper_de(df_history_de)
     _upload_public(df_datawrapper_de, "gasspeicher/datawrapper_de.csv")
+    _upload_public_json(
+        build_datawrapper_metadata(df_countries),
+        "gasspeicher/datawrapper.json",
+    )

@@ -94,12 +94,12 @@ So bleibt die Notiz auch bei verzögerter AGSI-Publikation korrekt.
 
 ## Öffentliche URLs
 
-Nach einer Aktivierung mit `deploy: true` und einem Deployment sind alle Dateien
-aus der Ausgaben-Tabelle öffentlich unter
-`https://staging.scrapers.data.wdr.de/gasspeicher/` (Staging) beziehungsweise
-`https://prod.scrapers.data.wdr.de/gasspeicher/` (Production) abrufbar. Die
-Uploads verwenden `public-read` und lösen bei Änderungen eine CloudFront-
-Invalidierung aus. Unveränderte Dateien werden vom Storage-Vergleich übersprungen.
+Im Staging sind die Dateien aus der Ausgaben-Tabelle unter
+`https://staging.scrapers.data.wdr.de/gasspeicher/` abrufbar. Für Production
+werden sie nach einem Deployment unter
+`https://prod.scrapers.data.wdr.de/gasspeicher/` bereitgestellt. Die Uploads
+verwenden `public-read` und lösen bei Änderungen eine CloudFront-Invalidierung
+aus. Unveränderte Dateien werden vom Storage-Vergleich übersprungen.
 
 Die wichtigsten Adressen für Datawrapper im Staging sind:
 
@@ -118,8 +118,10 @@ verknüpfen;
 der Scraper publiziert nicht selbst über die Datawrapper-API. Die Schemas und
 die Dateinamen müssen dafür stabil bleiben.
 
-**Aktivierung:** Der Eintrag steht auf `deploy: true`. Die öffentlichen URLs
-werden nach dem Deployment und dem ersten erfolgreichen Scraper-Lauf verfügbar.
+**Aktueller Stand:** Der Eintrag steht auf `deploy: true`; Staging ist deployed.
+Die CSVs und die gemeinsame JSON sind öffentlich abrufbar. Beim Abruf am
+24.12.2026 lieferte die JSON HTTP 200 mit `Stand: 22.12.2026`. Für Datawrapper
+sind die oben genannten CSV- und JSON-URLs zu verwenden.
 
 ## Zeitplan
 
@@ -140,8 +142,10 @@ Datenlauf aus. Die Zuordnung über das ganze Jahr ist damit:
 Die jeweils anderen beiden Trigger werden ohne AGSI-API-Aufruf übersprungen.
 Es gibt also vier Lambda-Trigger, aber genau **zwei Datenläufe pro Tag**. Lokale
 Tests über `manage test` umgehen den Zeitwächter und können jederzeit laufen.
-Maßgeblich für den Zeitplan ist `scrapers_config.json`; `.copier-answers.yml`
-enthält nur die ursprünglichen Template-Antworten.
+Maßgeblich für den Zeitplan ist `scrapers_config.json`. Das Copier-Schema kann
+nur ein Intervall speichern; `.copier-answers.yml` bildet daher nur das erste
+Cron-Event ab. Das zweite Event `cron(0 3,15 * * ? *)` wird ausschließlich in
+`scrapers_config.json` gepflegt.
 
 ## Lokal testen
 
